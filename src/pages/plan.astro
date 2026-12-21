@@ -1,0 +1,176 @@
+---
+// 選課試排 on the web: the same course lists and plan links as the app.
+// With the app installed, Android App Links open /plan links in the app.
+import Base from '../layouts/Base.astro';
+---
+<Base
+  title="選課試排｜宜大下學期課程查詢與排課｜NIU-Life"
+  description="國立宜蘭大學下學期開課查詢與選課試排：依課名、老師、系所搜尋，篩選必修、選修、通識與星期，排出不衝堂的課表，用 QR Code 或連結分享給同學。"
+>
+  <div class="cp" data-cp data-tab="search">
+    <div class="wrap cp-top">
+      <div>
+        <p class="eyebrow">COURSE PLANNER</p>
+        <h1>選課試排</h1>
+        <p class="cp-meta">正在讀取課程資料…</p>
+      </div>
+      <div class="cp-top-actions">
+        <button type="button" class="pill cp-scan" hidden>掃描匯入</button>
+        <button type="button" class="pill pill-solid cp-share" hidden>分享試排</button>
+      </div>
+    </div>
+
+    <p class="wrap cp-status" role="status">正在讀取下學期課程…</p>
+
+    <div class="wrap cp-tabs" role="tablist" aria-label="檢視">
+      <button type="button" class="cp-tab" role="tab" data-tab="plan" aria-selected="false">我的試排</button>
+      <button type="button" class="cp-tab" role="tab" data-tab="search" aria-selected="true">找課</button>
+    </div>
+
+    <div class="wrap cp-layout">
+      <section class="cp-pane cp-search-pane" aria-label="找課">
+        <label class="cp-field">
+          <span class="visually-hidden">搜尋課程</span>
+          <input class="cp-query" type="search" enterkeyhint="search" autocomplete="off" placeholder="課名、老師、系所、班級、課號" />
+        </label>
+        <div class="cp-filters cp-kinds" role="group" aria-label="類別"></div>
+        <div class="cp-filters cp-days" role="group" aria-label="星期"></div>
+        <label class="cp-toggle"><input class="cp-free" type="checkbox" /> 只看不衝堂的課</label>
+        <p class="cp-count" aria-live="polite"></p>
+        <ul class="cp-rows cp-results"></ul>
+      </section>
+
+      <section class="cp-pane cp-plan-pane" aria-label="我的試排">
+        <div class="cp-summary-bar">
+          <p class="cp-summary" aria-live="polite"></p>
+          <button type="button" class="pill cp-to-search">找課</button>
+        </div>
+        <div class="cp-week-scroll"><div class="cp-week"></div></div>
+        <div class="cp-list-head" hidden>
+          <h2>試排的課</h2>
+          <button type="button" class="cp-text-button cp-clear">清空</button>
+        </div>
+        <ul class="cp-rows cp-list"></ul>
+        <p class="cp-note">試排只存在這個瀏覽器。用 NIU-Life App 也能查課、試排，掃描同學的 QR Code 匯入。</p>
+      </section>
+    </div>
+
+    <dialog class="cp-dialog" aria-label="課程"></dialog>
+    <div class="cp-toast" role="status" hidden></div>
+  </div>
+</Base>
+
+<script>
+  import { start } from '../scripts/course-planner/app';
+  const root = document.querySelector<HTMLElement>('[data-cp]');
+  if (root) start(root);
+</script>
+
+<style is:global>
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .cp { padding-block: 32px 72px; }
+  .cp [hidden] { display: none !important; }
+  .cp-top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+  .cp-top h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); line-height: 1.2; margin: 0 0 4px; }
+  .cp-meta { margin: 0; color: var(--muted); }
+  .cp-top-actions { display: flex; gap: 10px; }
+  .cp-status { color: var(--muted); }
+  .cp:not(.ready) .cp-tabs, .cp:not(.ready) .cp-layout { display: none; }
+
+  .cp-tabs { display: none; gap: 4px; padding: 4px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); margin-bottom: 16px; }
+  .cp-tab { flex: 1; border: 0; background: none; color: var(--muted); font: inherit; font-weight: 700; padding: 8px; border-radius: 999px; cursor: pointer; }
+  .cp-tab[aria-selected="true"] { background: var(--accent); color: var(--on-accent); }
+
+  .cp-layout { display: grid; grid-template-columns: minmax(300px, 380px) 1fr; gap: 24px; align-items: start; }
+  .cp-pane { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; min-width: 0; }
+  .cp-search-pane { position: sticky; top: calc(var(--header) + 16px); max-height: calc(100svh - var(--header) - 32px); display: flex; flex-direction: column; }
+  @media (max-width: 880px) {
+    .cp-tabs { display: flex; }
+    .cp-layout { grid-template-columns: 1fr; }
+    .cp-search-pane { position: static; max-height: none; }
+    .cp[data-tab="plan"] .cp-search-pane, .cp[data-tab="search"] .cp-plan-pane { display: none; }
+    .cp-top-actions { width: 100%; }
+    .cp-top-actions .pill { flex: 1; justify-content: center; }
+  }
+
+  .cp-field input { width: 100%; font: inherit; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); color: var(--text); }
+  .cp-filters { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; }
+  .cp-filter { border: 1px solid var(--line); background: var(--bg); color: var(--text); font: inherit; font-size: .88rem; padding: 4px 12px; border-radius: 999px; cursor: pointer; }
+  .cp-days .cp-filter { padding-inline: 0; min-width: 34px; }
+  .cp-days .cp-filter[data-day="0"] { padding-inline: 10px; }
+  .cp-filter[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 700; }
+  .cp-toggle { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: .92rem; }
+  .cp-count { margin: 12px 0 4px; font-size: .85rem; color: var(--muted); }
+  .cp-results { overflow-y: auto; min-height: 0; flex: 1; }
+
+  .cp-rows { list-style: none; margin: 0; padding: 0; }
+  .cp-row { display: flex; align-items: center; gap: 8px; border-top: 1px solid var(--line); }
+  .cp-row:first-child { border-top: 0; }
+  .cp-row-main { flex: 1; min-width: 0; display: grid; text-align: left; border: 0; background: none; color: inherit; font: inherit; padding: 10px 4px; cursor: pointer; }
+  .cp-row-main strong { font-size: .98rem; }
+  .cp-row-main span { font-size: .82rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cp-row-main:hover strong { color: var(--accent); }
+  .cp-add { flex: none; width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid var(--line); background: none; color: var(--text); font-size: 1.1rem; font-weight: 700; cursor: pointer; }
+  .cp-add.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+
+  .cp-summary-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+  .cp-summary { margin: 0; font-weight: 700; }
+  .cp-to-search { display: none; }
+  @media (max-width: 880px) { .cp-to-search { display: inline-flex; } }
+
+  .cp-week-scroll { overflow-x: auto; }
+  .cp-week { display: grid; grid-template-columns: 44px repeat(var(--days, 5), minmax(84px, 1fr)); gap: 3px; min-width: calc(44px + var(--days, 5) * 87px); }
+  .cp-corner, .cp-day, .cp-period { font-size: .8rem; color: var(--muted); text-align: center; }
+  .cp-day { font-weight: 700; padding: 4px 0; }
+  @media (max-width: 600px) {
+    .cp-pane { padding: 12px; }
+    .cp-week { grid-template-columns: 30px repeat(var(--days, 5), minmax(54px, 1fr)); min-width: calc(30px + var(--days, 5) * 57px); }
+    .cp-chip { font-size: .68rem; padding: 3px 4px; }
+    .cp-chip span { -webkit-line-clamp: 2; }
+    .cp-period small { display: none; }
+  }
+  .cp-period { display: grid; align-content: center; line-height: 1.2; }
+  .cp-period strong { color: var(--text); }
+  .cp-period small { font-size: .68rem; }
+  .cp-cell { min-height: 46px; border-radius: 8px; background: var(--bg); display: grid; gap: 2px; padding: 2px; }
+  .cp-cell.clash { outline: 2px solid #d33; outline-offset: -2px; background: color-mix(in srgb, #d33 10%, var(--bg)); }
+  .cp-chip { border: 0; border-radius: 6px; background: var(--accent-soft); color: var(--text); font: inherit; font-size: .75rem; line-height: 1.25; text-align: left; padding: 4px 6px; cursor: pointer; display: grid; align-content: start; }
+  .cp-chip span { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
+  .cp-chip small { display: block; color: var(--muted); font-size: .68rem; }
+
+  .cp-list-head { display: flex; align-items: center; justify-content: space-between; margin-top: 20px; }
+  .cp-list-head h2 { font-size: 1.05rem; margin: 0; }
+  .cp-text-button { border: 0; background: none; color: var(--accent); font: inherit; font-weight: 700; cursor: pointer; padding: 6px; }
+  .cp-note { margin: 20px 0 0; font-size: .85rem; color: var(--muted); }
+
+  .cp-badges { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+  .cp-badge { font-size: .78rem; font-weight: 700; padding: 2px 10px; border-radius: 999px; background: var(--bg); color: var(--muted); border: 1px solid var(--line); flex: none; }
+  .cp-badge.accent { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+  .cp-badge.danger { background: color-mix(in srgb, #d33 14%, var(--surface)); color: #c22; border-color: transparent; }
+
+  .cp-dialog { width: min(560px, calc(100% - 32px)); max-height: min(86svh, 760px); padding: 0; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); color: var(--text); }
+  .cp-dialog::backdrop { background: rgb(0 0 0 / .45); }
+  .cp-dialog-head { position: sticky; top: 0; display: flex; align-items: flex-start; gap: 12px; padding: 18px 18px 8px; background: var(--surface); }
+  .cp-dialog-head h2 { flex: 1; margin: 0; font-size: 1.25rem; line-height: 1.35; }
+  .cp-icon { border: 0; background: var(--bg); color: var(--muted); width: 32px; height: 32px; border-radius: 50%; cursor: pointer; flex: none; }
+  .cp-dialog-body { padding: 0 18px 20px; }
+  .cp-english { margin: 0; color: var(--muted); font-size: .88rem; }
+  .cp-alert { margin: 8px 0; padding: 8px 12px; border-radius: 10px; background: color-mix(in srgb, #d33 12%, var(--surface)); color: #c22; font-weight: 600; }
+  .cp-kvs { margin: 8px 0 0; }
+  .cp-kv { display: grid; grid-template-columns: 6em 1fr; gap: 8px; padding: 6px 0; border-top: 1px solid var(--line); }
+  .cp-kv dt { color: var(--muted); }
+  .cp-kv dd { margin: 0; white-space: pre-line; }
+  .cp-objective h3 { font-size: .95rem; margin: 16px 0 4px; }
+  .cp-objective p { margin: 0; white-space: pre-line; font-size: .92rem; }
+  .cp-dialog-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+  .cp-hint { color: var(--muted); font-size: .9rem; margin: 0 0 12px; }
+  .cp-qr { display: block; margin: 0 auto 12px; border-radius: 12px; background: #fff; max-width: 100%; height: auto; }
+  .cp-link { width: 100%; font: inherit; font-size: .85rem; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--text); }
+  .cp-video { width: 100%; border-radius: 12px; background: #000; }
+  .cp-import { margin: 0; padding-left: 1.2em; }
+  .cp-import li { margin-bottom: 4px; }
+  .cp-import small { display: block; color: var(--muted); font-size: .82rem; }
+
+  .cp-toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 30; display: flex; align-items: center; gap: 16px; padding: 10px 16px; border-radius: 12px; background: var(--text); color: var(--bg); box-shadow: 0 8px 24px rgb(0 0 0 / .2); max-width: calc(100% - 32px); }
+  .cp-toast button { border: 0; background: none; color: var(--accent-soft); font: inherit; font-weight: 800; cursor: pointer; }
+</style>
