@@ -1,6 +1,6 @@
 ---
 title: "NIU-Life 隱私權政策"
-updated: "更新日期：2026-12-03"
+updated: "更新日期：2026-12-21"
 ---
 NIU-Life（以下稱「我們」）重視你的隱私。這份政策說明 NIU-Life 的 iOS App、Android App 與網站 niu-life.app（以下合稱「本服務」）如何收集、使用與保護你的資料。使用本服務，即表示你同意這份政策。
 
@@ -37,6 +37,7 @@ NIU-Life 是個人開發的非官方工具，與國立宜蘭大學並無隸屬�
 本服務使用以下第三方服務，它們依各自的隱私權政策處理資料：
 
 - **Google Firebase／Google Analytics**：App 與網站的使用統計。已關閉廣告相關功能。詳見 [Google 隱私權政策](https://policies.google.com/privacy)。
+- **Firebase Cloud Messaging**：App 的公告推播。App 只訂閱「公告」這類全體主題，Firebase 會保存一組推播用的裝置識別碼，不含學校帳號、姓名或其他個人資料；我們拿不到這組識別碼，也不會針對個人推播。可以在 App 的「通知設定」關閉。
 - **Microsoft Clarity**：網站的使用統計。詳見 [Microsoft 隱私權聲明](https://privacy.microsoft.com/privacystatement)。
 - **Apple**：App Store 下載與更新，以及 iOS 版即時動態的推播。
 - **Google Play**：Android 版的下載與更新檢查。
