@@ -4,8 +4,8 @@ import {
   slotKey, syllabusAddress, termLabel, timeText, times, type Catalog, type Course, type Filter,
 } from './data';
 
-/** First 100 results; a keyword narrows the rest. */
-const SHOWN = 100;
+/** Results drawn per page; reaching the end of the list draws another. */
+const PAGE = 100;
 
 type Child = Node | string | null | undefined | false;
 function h<K extends keyof HTMLElementTagNameMap>(tag: K, props: Record<string, unknown> = {}, ...children: Child[]): HTMLElementTagNameMap[K] {
@@ -68,6 +68,8 @@ export async function start(root: HTMLElement) {
   let query = '';
   let filter: Filter = { kind: '', day: 0, freeOnly: false };
   let toastTimer = 0;
+  let shown = PAGE;
+  const more = h('li', { class: 'cp-more', 'aria-hidden': 'true' });
 
   const planned = () => plan.map((id) => catalog.byId.get(id)!).filter(Boolean);
   const save = () => storage.write(catalog.term, plan);
@@ -237,8 +239,8 @@ export async function start(root: HTMLElement) {
   function renderSearch() {
     const busy = new Set(planned().flatMap((c) => [...times(c)]));
     const found = search(catalog, query, filter, busy);
-    resultCount.textContent = `${found.length} 門課${found.length > SHOWN ? `・先列出前 ${SHOWN} 門，輸入關鍵字縮小範圍` : ''}`;
-    results.replaceChildren(...found.slice(0, SHOWN).map((c) => {
+    resultCount.textContent = `${found.length} 門課`;
+    results.replaceChildren(...found.slice(0, shown).map((c) => {
       const inPlan = plan.includes(c.id);
       return courseRow(c, h('button', {
         type: 'button', class: `cp-add${inPlan ? ' on' : ''}`,
@@ -247,6 +249,10 @@ export async function start(root: HTMLElement) {
         onclick: () => toggle(c),
       }, inPlan ? '✓' : '+'));
     }));
+    if (found.length > shown) {
+      more.textContent = '載入更多…';
+      results.append(more);
+    }
     for (const b of kinds.querySelectorAll<HTMLButtonElement>('button')) b.setAttribute('aria-pressed', String(b.dataset.kind === filter.kind));
     for (const b of days.querySelectorAll<HTMLButtonElement>('button')) b.setAttribute('aria-pressed', String(Number(b.dataset.day) === filter.day));
   }
@@ -296,12 +302,17 @@ export async function start(root: HTMLElement) {
 
   // ── Controls ─────────────────────────────────────────────────────────
   for (const [kind, label] of [['', '全部'], ['必修', '必修'], ['選修', '選修'], ['通識', '通識']] as const) {
-    kinds.append(h('button', { type: 'button', class: 'cp-filter', 'data-kind': kind, onclick: () => { filter = { ...filter, kind }; renderSearch(); } }, label));
+    kinds.append(h('button', { type: 'button', class: 'cp-filter', 'data-kind': kind, onclick: () => { filter = { ...filter, kind }; research(); } }, label));
   }
-  days.append(h('button', { type: 'button', class: 'cp-filter', 'data-day': '0', onclick: () => { filter = { ...filter, day: 0 }; renderSearch(); } }, '每天'));
-  DAYS.forEach((d, i) => days.append(h('button', { type: 'button', class: 'cp-filter', 'data-day': String(i + 1), onclick: () => { filter = { ...filter, day: i + 1 }; renderSearch(); } }, d)));
-  input.addEventListener('input', () => { query = input.value; renderSearch(); });
-  free.addEventListener('change', () => { filter = { ...filter, freeOnly: free.checked }; renderSearch(); });
+  days.append(h('button', { type: 'button', class: 'cp-filter', 'data-day': '0', onclick: () => { filter = { ...filter, day: 0 }; research(); } }, '每天'));
+  DAYS.forEach((d, i) => days.append(h('button', { type: 'button', class: 'cp-filter', 'data-day': String(i + 1), onclick: () => { filter = { ...filter, day: i + 1 }; research(); } }, d)));
+  // A new search starts from the top with one page.
+  const research = () => { shown = PAGE; results.scrollTop = 0; renderSearch(); };
+  input.addEventListener('input', () => { query = input.value; research(); });
+  free.addEventListener('change', () => { filter = { ...filter, freeOnly: free.checked }; research(); });
+  new IntersectionObserver((entries) => {
+    if (entries.some((e) => e.isIntersecting)) { shown += PAGE; renderSearch(); }
+  }, { rootMargin: '600px 0px' }).observe(more);
   for (const t of tabs) t.addEventListener('click', () => selectTab(t.dataset.tab as 'plan' | 'search'));
   $<HTMLButtonElement>('.cp-to-search').addEventListener('click', () => { selectTab('search'); input.focus(); });
   shareButton.addEventListener('click', share);
