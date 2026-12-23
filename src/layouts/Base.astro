@@ -9,10 +9,12 @@ interface Props {
   home?: boolean;
   /** Pages search engines should skip (404, app-link fallbacks): no canonical either. */
   noindex?: boolean;
+  /** Pages for testers: no search listing, link following, copies, share card or analytics. */
+  unlisted?: boolean;
   /** Load analytics right away instead of once the page is idle (/download needs its view sent before leaving). */
   eagerAnalytics?: boolean;
 }
-const { title, description, home = false, noindex = false, eagerAnalytics = false } = Astro.props;
+const { title, description, home = false, noindex = false, unlisted = false, eagerAnalytics = false } = Astro.props;
 const base = import.meta.env.BASE_URL;
 // Addresses read without .html (GitHub Pages serves /privacy from privacy.html).
 const canonical = new URL(Astro.url.pathname.replace(/\.html$/, '').replace(/\/index$/, '/'), Astro.site);
@@ -26,7 +28,8 @@ const canonical = new URL(Astro.url.pathname.replace(/\.html$/, '').replace(/\/i
     <meta name="description" content={description} />
     <meta name="theme-color" content="#f2f3f7" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)" />
-    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    {unlisted ? <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex" /> : noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    {!unlisted && (<>
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="NIU-Life" />
     <meta property="og:url" content={canonical} />
@@ -38,6 +41,7 @@ const canonical = new URL(Astro.url.pathname.replace(/\.html$/, '').replace(/\/i
     <meta property="og:image:alt" content="NIU-Life：一個 App，載入你的校園生活。" />
     <meta property="og:locale" content="zh_TW" />
     <meta name="twitter:card" content="summary_large_image" />
+    </>)}
     <meta name="apple-itunes-app" content="app-id=6813616626" />
     <link rel="icon" type="image/png" sizes="32x32" href={`${base}assets/favicon-32.png`} />
     <link rel="apple-touch-icon" href={`${base}assets/apple-touch-icon.png`} />
@@ -45,6 +49,7 @@ const canonical = new URL(Astro.url.pathname.replace(/\.html$/, '').replace(/\/i
          personalisation) and Microsoft Clarity (heatmaps and session replays).
          Calls queue at once; the scripts load after the page is up and idle so
          they don't hold back the first paint. -->
+    {!unlisted && (
     <script is:inline define:vars={{ GA_ID, CLARITY_ID, eagerAnalytics }}>
       window.dataLayer = window.dataLayer || [];
       window.gtag = function () { window.dataLayer.push(arguments); };
@@ -64,6 +69,7 @@ const canonical = new URL(Astro.url.pathname.replace(/\.html$/, '').replace(/\/i
       else if (document.readyState === 'complete') idle();
       else addEventListener('load', idle, { once: true });
     </script>
+    )}
     <slot name="head" />
   </head>
   <body class:list={{ home }}>

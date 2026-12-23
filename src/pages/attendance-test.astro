@@ -1,6 +1,8 @@
 ---
 // Stands in for the teacher's screen so the app's 點名 can be tried without a
-// class. Nothing here talks to M 園區; the app marks these scans as tests.
+// class. For testers only: unlisted, so do not link to it, add it to the
+// sitemap or name it in robots.txt (that would advertise the address, and
+// stop search engines from reading its noindex). Nothing here talks to M 園區; the app marks these scans as tests.
 import Base from '../layouts/Base.astro';
 import { SCENARIOS } from '../scripts/attendance-test/scenarios';
 const groups = [
@@ -8,7 +10,7 @@ const groups = [
   ['M 園區點名（舊版）', SCENARIOS.filter((s) => s.kind === 'classic')],
 ] as const;
 ---
-<Base title="點名測試｜NIU-Life" description="用測試 QR Code 試跑 NIU-Life 的點名流程，不會送到 M 園區。" noindex>
+<Base title="點名測試｜NIU-Life" description="用測試 QR Code 試跑 NIU-Life 的點名流程，不會送到 M 園區。" unlisted>
   <div class="wrap at" data-attendance-test>
     <h1>點名測試</h1>
     <p class="at-lead">在電腦或另一支手機打開這頁，用 NIU-Life 的「快速點名」掃描。只是測試，<strong>不會送到 M 園區，也不算出席</strong>。</p>
