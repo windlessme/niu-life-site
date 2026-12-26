@@ -1,4 +1,4 @@
-// The campus map data the apps share (src/data/campus-map, copied by
+// The campus map data the apps share (src/data/campus-map, synced by
 // scripts/sync-campus-map.mjs): an OpenStreetMap overview and floor plans
 // drawn from each building's evacuation signs, all in metres east (x) and
 // south (y), north up.

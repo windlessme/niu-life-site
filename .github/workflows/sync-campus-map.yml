@@ -1,0 +1,42 @@
+name: Sync campus map
+
+# Copies map changes from api.niu-life.app (NIU-Life/data) into the site, then
+# deploys. Does nothing when the maps are already current.
+on:
+  schedule:
+    - cron: '41 */3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency: sync-campus-map
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - run: node scripts/sync-campus-map.mjs
+      - run: python3 firebase/naiwa_rules.py
+      - name: Commit and deploy
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add -A src/data/campus-map firebase/firestore.rules
+          if git diff --cached --quiet; then
+            echo 'already current'
+            exit 0
+          fi
+          if ! git diff --cached --quiet -- firebase/firestore.rules; then
+            echo '::warning::firestore.rules changed with the map; deploy it by hand (see README)'
+          fi
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -qm 'Sync campus map from NIU-Life/data'
+          git push -q
+          # A push made with GITHUB_TOKEN does not start the deploy by itself.
+          gh workflow run pages.yml --ref main
